@@ -64,10 +64,11 @@ header.scrolled .bar{height:64px}
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;
   background:radial-gradient(800px 500px at 80% 20%,#ffb02022,transparent 60%),radial-gradient(600px 400px at 0% 100%,#ffffff0a,transparent 60%),var(--bg)}
-.grid-bg{position:absolute;inset:0;z-index:-1;opacity:.5;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:56px 56px;mask-image:radial-gradient(ellipse at 60% 40%,#000 20%,transparent 70%);animation:gridmove 20s linear infinite}
-@keyframes gridmove{to{background-position:56px 56px}}
+#bg3d{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
+.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(11,12,15,.78) 0%,rgba(11,12,15,.4) 36%,rgba(11,12,15,0) 62%),linear-gradient(0deg,var(--bg) 0%,rgba(11,12,15,0) 22%)}
+@media (max-width:920px){.veil{background:linear-gradient(180deg,rgba(11,12,15,.35),rgba(11,12,15,.7) 60%,var(--bg))}}
+.tach{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
 .stripe{position:absolute;z-index:-1;width:140px;height:220%;top:-60%;right:30%;background:linear-gradient(90deg,transparent,var(--stripe) 30%,var(--stripe) 70%,transparent);opacity:.06;transform:rotate(24deg)}
 .stripe.s2{right:calc(30% - 190px);width:40px;opacity:.05}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;width:100%}
@@ -302,7 +303,8 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;position:relative;ov
 <main id="main">
   <!-- HERO -->
   <section class="hero" id="top">
-    <div class="grid-bg" aria-hidden="true"></div>
+    <canvas id="bg3d" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
     <div class="stripe" aria-hidden="true"></div><div class="stripe s2" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div>
@@ -776,6 +778,82 @@ const URG = {now:["now","Bring it in now"], soon:["soon","Schedule soon"], check
   form.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>el.closest('.field')?.classList.remove('invalid')));
 
   onScroll();
+})();
+
+/* ===== 3D reactive hero background: a rolling perspective floor + sparks ===== */
+(function(){
+  const cv=document.getElementById('bg3d'), hero=document.querySelector('.hero');
+  if(!cv||!cv.getContext) return;
+  const ctx=cv.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small=matchMedia('(max-width:700px)').matches;
+  const STEP=small?1.1:.75, XN=small?12:20, ZN=small?24:38, DEPTH=ZN*STEP;
+  let W=0,H=0;
+  function size(){const dpr=Math.min(devicePixelRatio||1,1.5);W=hero.clientWidth;H=hero.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(reduce)draw(0);}
+  let mx=-1e4,my=-1e4,tx=0,ty=0,yaw=0,pitch=0;const ripples=[];
+  const local=e=>{const r=hero.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+  hero.addEventListener('pointermove',e=>{[mx,my]=local(e);tx=mx/W-.5;ty=my/H-.5;
+    const tach=document.querySelector('.tach'); if(tach&&!reduce){tach.style.transform=`perspective(900px) rotateY(${tx*18}deg) rotateX(${-ty*14}deg)`;}});
+  hero.addEventListener('pointerleave',()=>{mx=my=-1e4;tx=ty=0;const tach=document.querySelector('.tach');if(tach)tach.style.transform='';});
+  hero.addEventListener('pointerdown',e=>{const[x,y]=local(e);ripples.push({x,y,t:performance.now()});if(ripples.length>5)ripples.shift();});
+
+  const sparks=Array.from({length:small?50:110},()=>({x:(Math.random()-.5)*30,y:-Math.random()*6+1.5,z:Math.random()*DEPTH+1,s:Math.random()*.6+.4}));
+  const P=[];for(let j=0;j<=ZN;j++){P.push(new Array(XN*2+1));}
+
+  function draw(now){
+    const t=now/1000;
+    yaw+=(tx*.32-yaw)*.06; pitch+=(ty*.14-pitch)*.06;
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(.06+pitch),sp=Math.sin(.06+pitch);
+    const f=Math.max(W,H)*.62, hz=H*(small?.5:.44), cx=W*(small?.5:.62);
+    const proj=(x,y,z)=>{const X=x*cy-z*sy,Z=x*sy+z*cy;const Y=y*cp-Z*sp,Z2=y*sp+Z*cp;if(Z2<.3)return null;return[cx+f*X/Z2,hz+f*Y/Z2,Z2];};
+    ctx.clearRect(0,0,W,H);
+    const zoff=((t*1.1)+(scrollY*.006))%STEP;
+    const live=ripples.filter(r=>now-r.t<1800);
+    for(let j=0;j<=ZN;j++){
+      const z=1+j*STEP-zoff;
+      for(let i=-XN;i<=XN;i++){
+        const x=i*STEP;
+        const h=Math.sin(x*.32+t*.9)*.32+Math.cos(z*.28-t*.7)*.32+Math.sin((x+z)*.14+t*.45)*.22;
+        const p=proj(x,2.1-h,z); if(!p){P[j][i+XN]=null;continue;}
+        let d=Math.hypot(p[0]-mx,p[1]-my), g=Math.exp(-(d*d)/(180*180)), lift=g*64;
+        for(const r of live){const age=(now-r.t)/1000,rad=age*620,amp=34*(1-age/1.8);const dr=Math.hypot(p[0]-r.x,p[1]-r.y)-rad;const k=Math.exp(-(dr*dr)/(34*34))*amp;lift+=k;g=Math.max(g,k/34);}
+        const fade=Math.pow(Math.max(0,1-z/DEPTH),1.4);
+        P[j][i+XN]=[p[0],p[1]-lift,fade,g];
+      }
+    }
+    ctx.lineWidth=1.1;
+    if(mx>-1e3){const rg=ctx.createRadialGradient(mx,my,0,mx,my,260);rg.addColorStop(0,"rgba(255,176,32,.22)");rg.addColorStop(1,"rgba(255,176,32,0)");ctx.fillStyle=rg;ctx.fillRect(mx-260,my-260,520,520);}
+    for(let j=0;j<=ZN;j++){
+      const row=P[j];
+      for(let i=0;i<row.length;i++){
+        const a=row[i]; if(!a)continue;
+        const b=row[i+1], c=P[j+1]&&P[j+1][i];
+        const glow=a[3], al=Math.min(1,a[2]*.8+glow*.7);
+        if(al<.02)continue;
+        ctx.strokeStyle=`rgba(${255},${Math.round(176+glow*66)},${Math.round(32+glow*200)},${al})`;
+        ctx.beginPath();
+        if(b){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+        if(c){ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);}
+        ctx.stroke();
+        if(glow>.08){ctx.fillStyle=`rgba(244,242,234,${Math.min(1,glow*(a[2]+.4)*1.8)})`;ctx.beginPath();ctx.arc(a[0],a[1],1.2+glow*3.4,0,6.283);ctx.fill();}
+      }
+    }
+    for(const s of sparks){
+      if(!reduce){s.z-=.045*s.s*(1+Math.abs(tx)*2);if(s.z<.6){s.z=DEPTH;s.x=(Math.random()-.5)*30;}}
+      const p=proj(s.x+Math.sin(t*.6+s.z)*.3,s.y,s.z); if(!p)continue;
+      const fade=Math.max(0,1-s.z/DEPTH), r=Math.max(.4,2.4/p[2]*s.s*3);
+      ctx.fillStyle=`rgba(255,${190+Math.round(s.s*50)},90,${fade*.85})`;
+      ctx.beginPath();ctx.arc(p[0],p[1],r,0,6.283);ctx.fill();
+    }
+  }
+
+  let running=false, visible=true, raf=0;
+  function loop(now){draw(now); if(running) raf=requestAnimationFrame(loop);}
+  function setRun(){const want=visible&&!document.hidden&&!reduce; if(want&&!running){running=true;raf=requestAnimationFrame(loop);} else if(!want&&running){running=false;cancelAnimationFrame(raf);}}
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;setRun();}).observe(hero);
+  document.addEventListener('visibilitychange',setRun);
+  addEventListener('resize',size);
+  size(); if(reduce) draw(0); else setRun();
 })();
 </script>
 </body>
