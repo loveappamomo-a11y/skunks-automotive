@@ -38,6 +38,7 @@
   --display-tracking-xl: -0.038em;
 }
 </style>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('rv')</script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
@@ -52,8 +53,31 @@
   .develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit, 560px)); }
   .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } #visit .frame--photo { height: auto; aspect-ratio: 3 / 2; } }
-  @media (min-width: 640px) and (max-width: 1023px) { #services { --h: 2 } #services .frame--photo { height: auto; aspect-ratio: 4 / 5; } }
-  @media (max-width: 639px) { #services .frame--photo { height: auto; aspect-ratio: 9 / 16; } }
+  @media (max-width: 1023px) { #services .frame--photo { height: auto; aspect-ratio: 3 / 2; } }
+  /* sections sized to what they hold, one even gap between them (the owner asked for less empty space) */
+  main > section.section, footer.closing { height: auto !important; min-height: 0 !important; padding: 104px 0 104px; }
+  @media (max-width: 1023px) { main > section.section, footer.closing { padding: 80px 0 80px; } }
+  @media (max-width: 639px) { main > section.section, footer.closing { padding: 64px 0 calc(64px + var(--bar)); } }
+  #services .frame--photo, #visit .frame--photo { height: min(560px, var(--ly-fit, 560px)); }
+  footer.closing > .wrap { row-gap: 80px; }
+  /* quote form: the make picker */
+  #quote .form { padding: var(--s-7); background: var(--g-alt, var(--p-surface)); border-radius: var(--r-lg); }
+  @media (max-width: 639px) { #quote .form { padding: var(--s-5); margin-top: 0; } #quote .section-head { margin-bottom: var(--s-5); } }
+  #quote .field--full { grid-column: 1 / -1; }
+  .quick-makes { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .qm { min-height: 44px; padding: 0 var(--s-4); border-radius: 999px; border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: var(--p-bg); color: var(--p-ink); font: 500 15px/1 var(--font-text); cursor: pointer; }
+  .qm[aria-pressed="true"] { background: var(--p-accent); border-color: var(--p-accent); color: var(--p-accent-ink); }
+  .combo { position: relative; }
+  .combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; max-height: 280px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--p-bg); border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); border-radius: var(--r-md); overscroll-behavior: contain; }
+  .combo-list li { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); cursor: pointer; font: 400 16px/1.3 var(--font-text); }
+  .combo-list li[aria-selected="true"], .combo-list li:hover { background: color-mix(in oklab, var(--p-accent) 28%, var(--p-bg)); }
+  .combo-list li mark { background: none; color: inherit; font-weight: 500; text-decoration: underline; }
+  .combo-list .group { min-height: auto; padding: 10px 12px 4px; font-size: 13px; color: var(--p-muted); cursor: default; background: none !important; }
+  /* scroll reveal, both ways: a block rises in from below when scrolling down and drops in from above when scrolling up */
+  html.rv .rv-el { opacity: 0; transform: translateY(32px); filter: blur(6px); transition: opacity .7s cubic-bezier(.2,.8,.2,1) var(--rd, 0ms), transform .7s cubic-bezier(.2,.8,.2,1) var(--rd, 0ms), filter .7s cubic-bezier(.2,.8,.2,1) var(--rd, 0ms); }
+  html.rv .rv-el.rv-top { transform: translateY(-32px); }
+  html.rv .rv-el.in { opacity: 1; transform: none; filter: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -68,6 +92,7 @@
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#services">Repairs</a></div>
       <div class="nav__item"><a class="nav__link" href="#reviews">Reviews</a></div>
+      <div class="nav__item"><a class="nav__link" href="#quote">Quote</a></div>
       <div class="nav__item"><a class="nav__link" href="#visit">Visit</a></div>
     </nav>
     <div class="nav__actions">
@@ -91,8 +116,8 @@
     </div></div>
   </section>
 
-  <section class="section" id="services" style="--hm: 2" aria-labelledby="services-h">
-    <div class="wrap grid grid--top g2m">
+  <section class="section" id="services" aria-labelledby="services-h">
+    <div class="wrap grid grid--top">
       <div class="span-5">
         <div class="section-head">
           <h2 id="services-h">Repairs on every make</h2>
@@ -126,6 +151,52 @@
     </div>
   </section>
 
+  <section class="section" id="quote" aria-labelledby="quote-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="quote-h">Text the shop for a quote</h2>
+          <p>Pick the car and say what it is doing. Your messages app opens with the request written out, ready to send to (608) 957-7747.</p>
+        </div>
+      </div>
+      <form class="form span-6 start-7" id="quoteForm" action="sms:+16089577747" method="get" data-fix="{n} to fill in before it can be sent." novalidate>
+        <div class="field field--full">
+          <label for="f-make" id="make-l">Make</label>
+          <div class="quick-makes" id="quickMakes" role="group" aria-label="Common makes"></div>
+          <div class="combo">
+            <input id="f-make" name="make" type="text" required autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="makeList" aria-describedby="make-hint f-make-err">
+            <ul class="combo-list" id="makeList" role="listbox" aria-labelledby="make-l" hidden></ul>
+          </div>
+          <span class="sr-only" id="make-hint">Type to search, use the arrow keys to pick, or type any make.</span>
+          <p class="field__error" id="f-make-err" data-text="Pick or type the make of the car." hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-model">Model</label>
+          <input id="f-model" name="model" type="text" list="models" required autocomplete="off" aria-describedby="f-model-err">
+          <datalist id="models"></datalist>
+          <p class="field__error" id="f-model-err" data-text="Write the model, like Camry or F-150." hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-year">Year</label>
+          <input id="f-year" name="year" type="text" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" required autocomplete="off" aria-describedby="f-year-err">
+          <p class="field__error" id="f-year-err" data-text="Write the year as four digits, like 2016." hidden></p>
+        </div>
+        <div class="field field--full">
+          <label for="f-problem">What is it doing</label>
+          <textarea id="f-problem" name="problem" required aria-describedby="f-problem-err"></textarea>
+          <p class="field__error" id="f-problem-err" data-text="Say what the car is doing, like a noise when braking." hidden></p>
+        </div>
+        <div class="field field--full">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" required autocomplete="name" aria-describedby="f-name-err">
+          <p class="field__error" id="f-name-err" data-text="Write your name so the shop knows who is texting." hidden></p>
+        </div>
+        <div class="btn-row"><button class="btn btn--secondary" type="submit">Text the shop</button><button class="btn btn--secondary" type="button" id="copyReq" hidden>Copy the request</button></div>
+        <p class="form__status" role="status" data-form-status></p>
+      </form>
+    </div>
+  </section>
+
   <section class="section" id="visit" aria-labelledby="visit-h">
     <div class="wrap grid grid--top">
       <div class="span-6 stack-5">
@@ -145,7 +216,7 @@
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" style="--hm: 2" aria-labelledby="close-h">
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
@@ -181,6 +252,149 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/moments/moments.js"></script>
+<!-- quote form: the make picker (quick picks, a searchable list, models that follow the make) and the hand-off to a text message.
+     system.js checks the fields first; this runs after it and only when every field passed -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const MAKES = {
+    'Toyota':['Camry','Corolla','RAV4','Tacoma','Tundra','Highlander','4Runner','Sienna','Prius','Sequoia'],
+    'Honda':['Civic','Accord','CR-V','Pilot','Odyssey','HR-V','Ridgeline','Fit','Passport'],
+    'Ford':['F-150','F-250','Escape','Explorer','Mustang','Ranger','Edge','Expedition','Bronco','Focus','Fusion'],
+    'Chevrolet':['Silverado','Equinox','Malibu','Tahoe','Suburban','Traverse','Colorado','Camaro','Impala','Cruze','Trax'],
+    'Nissan':['Altima','Sentra','Rogue','Pathfinder','Frontier','Titan','Murano','Maxima','Versa','Kicks'],
+    'Hyundai':['Elantra','Sonata','Tucson','Santa Fe','Kona','Palisade','Accent'],
+    'Kia':['Optima','K5','Forte','Soul','Sorento','Sportage','Telluride','Rio','Seltos'],
+    'Jeep':['Wrangler','Grand Cherokee','Cherokee','Compass','Renegade','Gladiator'],
+    'Ram':['1500','2500','3500','ProMaster'],
+    'GMC':['Sierra','Yukon','Acadia','Terrain','Canyon','Savana'],
+    'Subaru':['Outback','Forester','Crosstrek','Impreza','Legacy','Ascent','WRX'],
+    'Dodge':['Charger','Challenger','Durango','Grand Caravan','Journey'],
+    'Mazda':['Mazda3','Mazda6','CX-5','CX-30','CX-9','MX-5 Miata'],
+    'Volkswagen':['Jetta','Passat','Golf','Tiguan','Atlas','Beetle'],
+    'BMW':['3 Series','5 Series','X3','X5','X1','4 Series'],
+    'Mercedes-Benz':['C-Class','E-Class','GLC','GLE','Sprinter','S-Class'],
+    'Lexus':['RX','ES','NX','IS','GX','LS'],
+    'Acura':['MDX','RDX','TLX','ILX','Integra'],
+    'Tesla':['Model 3','Model Y','Model S','Model X'],
+    'Chrysler':['Pacifica','300','Town & Country','Voyager'],
+    'Buick':['Enclave','Encore','Envision','LaCrosse'],
+    'Cadillac':['Escalade','XT5','CT5','XT4','SRX'],
+    'Mitsubishi':['Outlander','Eclipse Cross','Mirage','Lancer'],
+    'Audi':['A4','A6','Q5','Q7','Q3'],
+    'Infiniti':['Q50','QX60','QX50','G37'],
+    'Lincoln':['Navigator','Aviator','Nautilus','MKZ','Corsair'],
+    'Volvo':['XC90','XC60','S60','XC40'],
+    'Pontiac':['G6','Grand Prix','Vibe'],
+    'Saturn':['Vue','Ion','Outlook'],
+    'Scion':['tC','xB','FR-S'],
+    'Mini':['Cooper','Countryman'],
+    'Land Rover':['Range Rover','Discovery','Defender'],
+    'Porsche':['Cayenne','Macan','911']
+  };
+  const POPULAR = ['Toyota','Honda','Ford','Chevrolet','Nissan','Jeep'];
+  const ALL = Object.keys(MAKES).sort((a, b) => a.localeCompare(b));
+  const $ = s => document.querySelector(s);
+  const form = $('#quoteForm'), mk = $('#f-make'), list = $('#makeList'), qbox = $('#quickMakes'), mdl = $('#f-model'), mdlList = $('#models');
+  if (!form) return;
+  const norm = v => v.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const canon = v => ALL.find(m => norm(m) === norm(v)) || null;
+  const qBtns = {};
+  POPULAR.forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'qm'; b.textContent = m; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { choose(m); mdl.focus(); });
+    qbox.appendChild(b); qBtns[m] = b;
+  });
+  let opts = [], act = -1;
+  function render() {
+    const q = mk.value.trim(), nq = norm(q);
+    list.innerHTML = ''; opts = []; act = -1;
+    const group = t => { const li = document.createElement('li'); li.className = 'group'; li.setAttribute('role', 'presentation'); li.textContent = t; list.appendChild(li); };
+    const add = (m, typed) => {
+      const li = document.createElement('li');
+      li.id = 'mk-' + opts.length; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      if (typed) li.textContent = 'Use \u201c' + q + '\u201d';
+      else {
+        const i = nq ? m.toLowerCase().indexOf(q.toLowerCase()) : -1;
+        if (i >= 0) { const k = document.createElement('mark'); k.textContent = m.slice(i, i + q.length); li.append(m.slice(0, i), k, m.slice(i + q.length)); }
+        else li.textContent = m;
+      }
+      li.addEventListener('pointerdown', e => { e.preventDefault(); choose(typed ? q : m); mdl.focus(); });
+      list.appendChild(li); opts.push({ li, val: typed ? q : m });
+    };
+    if (!nq) { group('Common'); POPULAR.forEach(m => add(m)); group('All makes'); ALL.filter(m => !POPULAR.includes(m)).forEach(m => add(m)); }
+    else {
+      ALL.filter(m => norm(m).includes(nq)).sort((a, b) => (norm(b).startsWith(nq)) - (norm(a).startsWith(nq)) || a.localeCompare(b)).forEach(m => add(m));
+      if (!canon(q)) add(null, true);
+      if (opts.length) setAct(0);
+    }
+  }
+  function setAct(i) {
+    if (act >= 0 && opts[act]) opts[act].li.setAttribute('aria-selected', 'false');
+    act = i;
+    if (i >= 0 && opts[i]) { opts[i].li.setAttribute('aria-selected', 'true'); mk.setAttribute('aria-activedescendant', opts[i].li.id); opts[i].li.scrollIntoView({ block: 'nearest' }); }
+    else mk.removeAttribute('aria-activedescendant');
+  }
+  const open = () => { render(); list.hidden = false; mk.setAttribute('aria-expanded', 'true'); };
+  const close = () => { list.hidden = true; mk.setAttribute('aria-expanded', 'false'); mk.removeAttribute('aria-activedescendant'); };
+  function choose(v) { mk.value = canon(v) || v.trim(); close(); sync(); mk.dispatchEvent(new Event('input')); close(); }
+  function sync() {
+    const c = canon(mk.value);
+    Object.entries(qBtns).forEach(([m, b]) => b.setAttribute('aria-pressed', String(c === m)));
+    mdlList.innerHTML = '';
+    (c ? MAKES[c] : []).forEach(x => { const o = document.createElement('option'); o.value = x; mdlList.appendChild(o); });
+  }
+  mk.addEventListener('focus', open);
+  mk.addEventListener('input', () => { if (document.activeElement === mk) open(); sync(); });
+  mk.addEventListener('blur', () => setTimeout(() => { close(); if (canon(mk.value)) mk.value = canon(mk.value); sync(); }, 120));
+  mk.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) open(); setAct(Math.min(opts.length - 1, act + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(Math.max(0, act - 1)); }
+    else if (e.key === 'Enter' && !list.hidden && act >= 0) { e.preventDefault(); choose(opts[act].val); mdl.focus(); }
+    else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); }
+  });
+  sync();
+
+  // the text: every field passed system.js's check (it cancels the submit otherwise), so write the message and open the
+  // visitor's messages app addressed to the shop; the visitor sends it. A computer without texting can copy it instead.
+  const status = form.querySelector('[data-form-status]'), copyBtn = $('#copyReq');
+  let text = '';
+  form.addEventListener('submit', e => {
+    if (e.defaultPrevented) return;
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    text = 'Quote request from ' + d.name.trim() + '\nCar: ' + d.year.trim() + ' ' + d.make.trim() + ' ' + d.model.trim() + '\nProblem: ' + d.problem.trim();
+    location.href = 'sms:+16089577747?&body=' + encodeURIComponent(text);
+    status.textContent = 'Your messages app should open with the request written out. Tap send to text it to the shop. On a computer? Copy the request and text it from your phone.';
+    copyBtn.hidden = false;
+  });
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Request copied. Paste it into a text to (608) 957-7747.'; }
+    catch { status.textContent = text; }
+  });
+});
+</script>
+<!-- scroll reveal, both ways (asked for by the owner): blocks fade and rise in as they come on screen and go out again as
+     they leave, dropping in from above when the page scrolls back up; off under reduced motion -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.documentElement.classList.contains('rv')) return;
+  const sel = ['main > section.section .section-head', 'main > section.section .rows > li', 'main > section.section .frame',
+    '#reviews .link', '#quote .form', '#visit address', '#visit dl.hours', '#visit .stack-5 > p', 'footer.closing .closing__cta', 'footer.closing .closing__links'];
+  const els = [...document.querySelectorAll(sel.join(','))];
+  els.forEach(el => {
+    el.classList.add('rv-el');
+    const sibs = [...el.parentElement.children].filter(c => c.matches(sel.join(',')));
+    el.style.setProperty('--rd', Math.min(sibs.indexOf(el), 6) * 60 + 'ms');
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target;
+    if (e.isIntersecting) { el.classList.add('in'); }
+    else { el.classList.remove('in'); el.classList.toggle('rv-top', e.boundingClientRect.top < 0); }
+  }), { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+});
+</script>
 <!-- the open-now line in 12-hour time, from the shop's real hours, in Madison's time zone (system.js reads only 24-hour rows) -->
 <script>
 (() => {
