@@ -327,7 +327,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;position:relative;ov
     <div class="stripe" aria-hidden="true"></div><div class="stripe s2" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow"><span class="pulse" id="heroPulse"></span><span id="heroStatus">Family-owned auto repair</span></span>
+        <span class="eyebrow"><span id="heroStatus">Family-owned auto repair</span></span>
         <h1>
           <span class="ln"><span>Fixed right.</span></span>
           <span class="ln"><span class="amber">Priced fair.</span></span>
@@ -778,7 +778,7 @@ const URG = {now:["now","Bring it in now"], soon:["soon","Schedule soon"], check
     const h=CONFIG.hours[today], mins=now.getHours()*60+now.getMinutes(), toM=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;};
     const open=!!h&&mins>=toM(h[0])&&mins<toM(h[1]); const txt=open?'Open now · until '+fmt(h[1]):'Closed now';
     $('#visStatus').textContent=txt; $('#heroStatus').textContent=txt;
-    ['#visPulse','#heroPulse'].forEach(s=>{const e=$(s);e.classList.toggle('open',open);if(!open)e.style.background='var(--red)';});
+    ['#visPulse'].forEach(s=>{const e=$(s);if(!e)return;e.classList.toggle('open',open);if(!open)e.style.background='var(--red)';});
   } else { $('#visStatus').textContent='Call to confirm hours'; }
 
   /* map */
